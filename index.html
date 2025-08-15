@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bibi linda, aceita namorar comigo?</title>
+  <style>
+    :root {
+      --rosa1: #ffe3ef;
+      --rosa2: #ffb3d1;
+      --rosa3: #ff8fc2;
+      --txt: #3d0f22;
+      --white: #ffffff;
+      --shadow: 0 10px 30px rgba(0,0,0,.15);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--txt);
+      background: linear-gradient(135deg, var(--rosa1), var(--rosa2) 40%, var(--rosa3));
+      overflow: hidden;
+    }
+
+    /* Fundo com corações flutuando */
+    .hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .heart {
+      position: absolute;
+      font-size: clamp(14px, 2.2vw, 28px);
+      opacity: .25;
+      animation: floatUp linear infinite;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 2px 2px rgba(0,0,0,.08));
+    }
+
+    @keyframes floatUp {
+      0%   { transform: translateY(110vh) scale(0.8) rotate(0deg); opacity: .05; }
+      10%  { opacity: .25; }
+      100% { transform: translateY(-10vh) scale(1.1) rotate(360deg); opacity: .1; }
+    }
+
+    /* Card central */
+    .wrap {
+      position: relative;
+      z-index: 1;
+      min-height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: min(680px, 95vw);
+      background: rgba(255,255,255,.75);
+      backdrop-filter: blur(8px) saturate(1.2);
+      border: 2px solid rgba(255, 105, 180, .25);
+      border-radius: 28px;
+      padding: 28px 24px 24px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 4.2vw, 44px);
+      line-height: 1.15;
+    }
+    p.sub {
+      margin: 0 0 24px;
+      font-size: clamp(16px, 2.4vw, 18px);
+      opacity: .9;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .btn {
+      -webkit-tap-highlight-color: transparent;
+      cursor: pointer;
+      border: 0;
+      outline: 0;
+      padding: 14px 22px;
+      font-size: 18px;
+      font-weight: 700;
+      border-radius: 999px;
+      transition: transform .15s ease, box-shadow .15s ease, background .2s ease;
+      box-shadow: 0 6px 16px rgba(0,0,0,.12);
+    }
+
+    .btn-yes {
+      background: #ff2e85;
+      color: var(--white);
+    }
+    .btn-yes:hover { transform: translateY(-1px) scale(1.02); }
+
+    .btn-no {
+      background: #fff;
+      color: #ff2e85;
+      border: 2px solid #ff2e85;
+      position: relative;
+    }
+
+    .micro { display: block; font-size: 12px; opacity: .75; margin-top: 10px; }
+
+    /* Modal de sucesso */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.3);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      padding: 24px;
+    }
+    .overlay.open { display: flex; }
+
+    .modal {
+      width: min(720px, 96vw);
+      background: white;
+      border-radius: 28px;
+      padding: 28px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .modal h2 { font-size: clamp(28px, 4vw, 40px); margin: 0 0 6px; }
+    .modal p { margin: 0 0 18px; font-size: 18px; }
+
+    .close {
+      position: absolute; inset: 14px 14px auto auto; border: 0; background: transparent; font-size: 26px; cursor: pointer;
+    }
+
+    /* Corações de confete */
+    .confetti { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+    .piece {
+      position: absolute;
+      font-size: 18px;
+      animation: fall linear forwards;
+      opacity: .95;
+    }
+    @keyframes fall {
+      0% { transform: translateY(-10vh) rotate(0deg); }
+      100% { transform: translateY(110vh) rotate(720deg); }
+    }
+
+    footer {
+      margin-top: 22px; font-size: 12px; opacity: .7;
+    }
+  </style>
+</head>
+<body>
+  <div class="hearts" aria-hidden="true" id="hearts"></div>
+
+  <main class="wrap">
+    <section class="card" role="dialog" aria-labelledby="titulo" aria-describedby="sub">
+      <h1 id="titulo">Bibi linda, quer namorar comigo? 💖</h1>
+      <p id="sub" class="sub">Prometo sorrisos, carinho e a sua batata frita favorita. Topa viver essa aventura comigo?</p>
+
+      <div class="buttons">
+        <button class="btn btn-yes" id="yes">SIM, EU ACEITO! 😍</button>
+        <button class="btn btn-no" id="no" aria-label="Não">Não… 😅</button>
+      </div>
+      <small class="micro">Se clicar em “Não”, o botão pode ficar com vergonha e fugir 👀</small>
+
+      <footer>Feito com ❤ especialmente pra você, Bibi.</footer>
+    </section>
+  </main>
+
+  <!-- Modal de sucesso -->
+  <div class="overlay" id="overlay" aria-hidden="true" role="dialog">
+    <div class="modal">
+      <button class="close" id="close" aria-label="Fechar">×</button>
+      <h2>Você disse SIM! 🎉</h2>
+      <p>Agora é oficial: somos namorados! Obrigado por deixar meu coração ainda mais feliz, Bibi linda. 💞</p>
+      <div class="confetti" id="confetti" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <script>
+    // Gera corações de fundo com posições e durações variadas
+    const hearts = document.getElementById('hearts');
+    const HEARTS_QTD = 36;
+    for (let i = 0; i < HEARTS_QTD; i++) {
+      const s = document.createElement('span');
+      s.className = 'heart';
+      s.textContent = '❤';
+      s.style.left = Math.random() * 100 + 'vw';
+      s.style.animationDuration = (12 + Math.random() * 12) + 's';
+      s.style.animationDelay = (Math.random() * 12) + 's';
+      s.style.opacity = (0.12 + Math.random() * 0.25).toFixed(2);
+      hearts.appendChild(s);
+    }
+
+    // Botões
+    const btnNo = document.getElementById('no');
+    const btnYes = document.getElementById('yes');
+    const overlay = document.getElementById('overlay');
+    const close = document.getElementById('close');
+    const confetti = document.getElementById('confetti');
+
+    // Faz o botão "Não" fugir do ponteiro
+    function moveNo() {
+      const padding = 16; // margem interna da viewport
+      const btnRect = btnNo.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      // Tenta novas posições até ficar na tela
+      let x, y, tries = 0;
+      do {
+        x = Math.random() * (vw - btnRect.width - padding * 2) + padding;
+        y = Math.random() * (vh - btnRect.height - padding * 2) + padding;
+        tries++;
+      } while (tries < 6 && (Math.abs(x - btnRect.left) < 60 && Math.abs(y - btnRect.top) < 60));
+
+      btnNo.style.position = 'fixed';
+      btnNo.style.left = x + 'px';
+      btnNo.style.top = y + 'px';
+      btnNo.style.transition = 'transform .12s ease, left .2s ease, top .2s ease';
+      btnNo.style.transform = 'rotate(' + (Math.random()*10-5).toFixed(1) + 'deg)';
+    }
+
+    btnNo.addEventListener('mouseover', moveNo);
+    btnNo.addEventListener('focus', moveNo);
+    btnNo.addEventListener('click', moveNo);
+
+    // Ao aceitar: abre modal com confete de corações
+    btnYes.addEventListener('click', () => {
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden', 'false');
+
+      // Cria corações de confete
+      confetti.innerHTML = '';
+      const total = 60;
+      for (let i = 0; i < total; i++) {
+        const p = document.createElement('span');
+        p.className = 'piece';
+        p.textContent = Math.random() > .5 ? '❤' : '💗';
+        p.style.left = (Math.random() * 100) + 'vw';
+        p.style.animationDuration = (5 + Math.random() * 4) + 's';
+        p.style.animationDelay = (Math.random() * 0.6) + 's';
+        p.style.fontSize = (14 + Math.random() * 18) + 'px';
+        confetti.appendChild(p);
+      }
+    });
+
+    // Fechar modal
+    function closeModal(){
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+    }
+    close.addEventListener('click', closeModal);
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) closeModal();
+    });
+
+    // Acessibilidade: tecla ESC fecha o modal
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+  </script>
+</body>
+</html>
